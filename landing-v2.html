@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monedge 2.0 — Recupera el control de tu quincena</title>
+  <meta name="description" content="Monedge categoriza tus gastos automáticamente, detecta fugas de dinero y te ayuda a ahorrar hasta un 20% sin esfuerzo. Prueba 14 días gratis." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ══════════════════════════════════════
+       RESET & BASE
+    ══════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body { font-family: 'Inter', sans-serif; background: #0d1117; color: #fff; -webkit-font-smoothing: antialiased; }
+    a { text-decoration: none; color: inherit; }
+    img { display: block; max-width: 100%; }
+
+    /* ── TOKENS ── */
+    :root {
+      --blue:        #165BC5;
+      --blue-dark:   #0B3EA1;
+      --blue-light:  #4d8ef0;
+      --green:       #34d399;
+      --amber:       #fbbf24;
+      --red:         #ef4444;
+      --bg:          #0d1117;
+      --bg-card:     rgba(255,255,255,0.03);
+      --bg-footer:   #080c12;
+      --border:      rgba(255,255,255,0.08);
+      --muted:       #9ca3af;
+      --dim:         #6b7280;
+      --ease:        cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ── SCROLL ANIMATIONS ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-left  { opacity: 0; transform: translateX(-32px); transition: opacity 0.65s var(--ease), transform 0.65s var(--ease); }
+    .reveal-right { opacity: 0; transform: translateX(32px);  transition: opacity 0.65s var(--ease), transform 0.65s var(--ease); }
+    .reveal-left.visible, .reveal-right.visible { opacity: 1; transform: translateX(0); }
+    .delay-1 { transition-delay: 0.1s; }
+    .delay-2 { transition-delay: 0.2s; }
+    .delay-3 { transition-delay: 0.3s; }
+    .delay-4 { transition-delay: 0.4s; }
+
+    /* ══════════════════════════════════════
+       HEADER
+    ══════════════════════════════════════ */
+    .header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      background: rgba(13,17,23,0.85);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      transition: background 0.3s var(--ease);
+    }
+    .header-inner {
+      max-width: 1100px; margin: 0 auto; padding: 0 24px;
+      height: 64px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo-icon {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, #165BC5, #0B3EA1);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-size: 17px; box-shadow: 0 4px 18px rgba(22,91,197,0.4);
+    }
+    .logo-text { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .nav { display: flex; align-items: center; gap: 28px; }
+    .nav a { font-size: 14px; color: var(--muted); transition: color 0.2s; }
+    .nav a:hover { color: #fff; }
+    @media (max-width: 768px) { .nav { display: none; } }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* ── BUTTONS ── */
+    .btn-ghost { font-size: 14px; color: var(--muted); padding: 8px 16px; border-radius: 8px; transition: color 0.2s; font-weight: 500; }
+    .btn-ghost:hover { color: #fff; }
+    @media (max-width: 560px) { .btn-ghost { display: none; } }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--blue); color: #fff;
+      font-size: 14px; font-weight: 600;
+      padding: 9px 18px; border-radius: 9px; border: none; cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 18px rgba(22,91,197,0.35);
+    }
+    .btn-primary:hover { background: var(--blue-dark); transform: translateY(-1px); box-shadow: 0 6px 24px rgba(22,91,197,0.45); }
+    .btn-primary.lg { font-size: 15px; padding: 15px 32px; border-radius: 13px; box-shadow: 0 6px 28px rgba(22,91,197,0.4); }
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent; color: var(--muted);
+      font-size: 14px; font-weight: 500;
+      padding: 15px 26px; border-radius: 13px;
+      border: 1px solid rgba(255,255,255,0.12);
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+    .btn-outline:hover { color: #fff; border-color: rgba(255,255,255,0.26); background: rgba(255,255,255,0.04); }
+    .ico { display: inline-block; vertical-align: middle; }
+
+    /* ══════════════════════════════════════
+       HERO V2
+    ══════════════════════════════════════ */
+    .hero { position: relative; padding: 140px 24px 80px; overflow: hidden; }
+    .hero-glow {
+      position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+      width: 1000px; height: 800px;
+      background: radial-gradient(ellipse at center, rgba(22,91,197,0.13) 0%, transparent 68%);
+      pointer-events: none;
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.016) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.016) 1px, transparent 1px);
+      background-size: 60px 60px; pointer-events: none;
+    }
+    .hero-content {
+      position: relative; max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 64px; align-items: center;
+    }
+    @media (max-width: 900px) {
+      .hero-content { grid-template-columns: 1fr; text-align: center; gap: 48px; }
+      .hero-ctas, .hero-trust { justify-content: center !important; }
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(22,91,197,0.12); border: 1px solid rgba(22,91,197,0.32);
+      border-radius: 100px; padding: 6px 14px; margin-bottom: 24px;
+      font-size: 11px; color: var(--blue-light); font-weight: 600; letter-spacing: 0.02em;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 4.5vw, 54px); font-weight: 900; line-height: 1.1;
+      letter-spacing: -0.035em; margin-bottom: 20px;
+    }
+    .gradient-text {
+      background: linear-gradient(130deg, #165BC5 0%, #4d8ef0 60%, #34d399 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero p { font-size: 17px; color: var(--muted); line-height: 1.75; margin-bottom: 36px; max-width: 480px; }
+    .hero-ctas { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 32px; }
+    .hero-trust { display: flex; flex-wrap: wrap; gap: 18px; }
+    .trust-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); }
+
+    /* ── PHONE MOCKUP ── */
+    .phone-container { display: flex; justify-content: center; align-items: center; position: relative; }
+    .phone-glow {
+      position: absolute; inset: -40px;
+      background: radial-gradient(ellipse, rgba(22,91,197,0.18) 0%, transparent 70%);
+      border-radius: 50%; pointer-events: none;
+    }
+    .phone-frame {
+      position: relative; width: 260px;
+      background: #111827;
+      border-radius: 44px;
+      border: 2px solid rgba(255,255,255,0.1);
+      box-shadow:
+        0 60px 120px rgba(0,0,0,0.7),
+        0 0 0 1px rgba(255,255,255,0.06),
+        inset 0 1px 0 rgba(255,255,255,0.08);
+      overflow: hidden;
+      padding: 12px;
+    }
+    .phone-notch {
+      width: 100px; height: 28px; background: #111827;
+      border-radius: 0 0 20px 20px;
+      margin: 0 auto 10px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      position: relative; z-index: 2;
+    }
+    .phone-notch-cam { width: 10px; height: 10px; background: #1a2236; border-radius: 50%; border: 1px solid rgba(255,255,255,0.1); }
+    .phone-screen {
+      border-radius: 32px; overflow: hidden;
+      background: #0d1117;
+    }
+    .phone-screen img { width: 100%; display: block; }
+    /* Floating badge on phone */
+    .phone-badge {
+      position: absolute; bottom: -16px; right: -20px;
+      background: linear-gradient(135deg, #0d1b3e, #165BC5);
+      border: 1px solid rgba(22,91,197,0.4);
+      border-radius: 16px; padding: 12px 16px;
+      box-shadow: 0 8px 32px rgba(22,91,197,0.35);
+      font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .phone-badge span { color: var(--green); }
+
+    /* ══════════════════════════════════════
+       TRUST BADGES BAR
+    ══════════════════════════════════════ */
+    .trust-bar {
+      background: rgba(255,255,255,0.02);
+      border-top: 1px solid rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      padding: 18px 24px;
+    }
+    .trust-bar-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: center;
+      flex-wrap: wrap; gap: 0;
+    }
+    .trust-badge {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 500; color: var(--muted);
+      padding: 8px 32px;
+      transition: color 0.2s;
+    }
+    .trust-badge:hover { color: #fff; }
+    .trust-badge .badge-icon { font-size: 16px; }
+    .trust-sep {
+      width: 1px; height: 20px;
+      background: rgba(255,255,255,0.08);
+      flex-shrink: 0;
+    }
+    @media (max-width: 600px) {
+      .trust-badge { padding: 8px 20px; font-size: 12px; }
+      .trust-sep { display: none; }
+    }
+
+    /* ══════════════════════════════════════
+       STATS
+    ══════════════════════════════════════ */
+    .stats-section { padding: 80px 24px; }
+    .stats-inner { max-width: 1100px; margin: 0 auto; }
+    .stats-label { text-align: center; font-size: 11px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .14em; margin-bottom: 10px; }
+    .stats-title { text-align: center; font-size: clamp(22px, 3vw, 30px); font-weight: 800; letter-spacing: -.02em; margin-bottom: 48px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    @media (max-width: 640px) { .stats-grid { grid-template-columns: 1fr; } }
+    .stat-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 24px; padding: 36px 28px; text-align: center;
+      transition: border-color 0.3s, background 0.3s, transform 0.3s var(--ease);
+    }
+    .stat-card:hover { background: rgba(255,255,255,0.055); border-color: rgba(22,91,197,0.3); transform: translateY(-4px); }
+    .stat-num { font-size: clamp(42px, 6vw, 60px); font-weight: 900; letter-spacing: -.04em; line-height: 1; margin-bottom: 12px; }
+    .stat-num.blue { color: var(--blue-light); }
+    .stat-num.red  { color: #f87171; }
+    .stat-num.amber { color: var(--amber); }
+    .stat-desc { font-size: 14px; color: var(--muted); line-height: 1.65; }
+    .stat-source { font-size: 10px; color: var(--dim); margin-top: 10px; font-style: italic; }
+
+    /* ══════════════════════════════════════
+       DEMO SECTION
+    ══════════════════════════════════════ */
+    .demo-section { padding: 0 24px 80px; }
+    .demo-inner { max-width: 900px; margin: 0 auto; }
+    .demo-hd { text-align: center; margin-bottom: 36px; }
+    .demo-container {
+      position: relative; border-radius: 20px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04);
+      background: #111827;
+      cursor: pointer;
+      transition: transform 0.3s var(--ease), box-shadow 0.3s;
+    }
+    .demo-container:hover { transform: scale(1.012); box-shadow: 0 50px 120px rgba(0,0,0,0.7), 0 0 0 1px rgba(22,91,197,0.2); }
+    .demo-bar {
+      background: #0d1117; padding: 10px 16px;
+      display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .demo-dots { display: flex; gap: 6px; }
+    .demo-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .demo-dot.r { background: #ef4444; } .demo-dot.a { background: #fbbf24; } .demo-dot.g { background: #34d399; }
+    .demo-url { flex: 1; background: rgba(255,255,255,0.06); border-radius: 6px; padding: 4px 12px; font-size: 11px; color: var(--muted); }
+    .demo-img-wrap { position: relative; }
+    .demo-img-wrap img { width: 100%; display: block; }
+    .demo-img-wrap img { border-radius: 0 0 6px 6px; }
+    .demo-caption {
+      text-align: center; margin-top: 16px;
+      font-size: 13px; color: var(--dim);
+    }
+
+    /* ══════════════════════════════════════
+       BENEFICIOS
+    ══════════════════════════════════════ */
+    .section-util { padding: 80px 24px; }
+    .section-util.alt { background: rgba(255,255,255,0.015); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    .section-label { font-size: 11px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .14em; margin-bottom: 10px; }
+    .section-title { font-size: clamp(26px, 4vw, 42px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; margin-bottom: 14px; }
+    .section-sub { font-size: 16px; color: var(--muted); line-height: 1.7; max-width: 520px; }
+    .section-hd { margin-bottom: 52px; }
+    .section-hd.center { text-align: center; }
+    .section-hd.center .section-sub { margin: 0 auto; }
+
+    .benefits-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .bcard {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 24px; padding: 32px;
+      transition: background 0.25s, border-color 0.25s, transform 0.25s var(--ease), box-shadow 0.25s;
+    }
+    .bcard:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.14); transform: translateY(-5px); box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+    .bcard-emoji { font-size: 32px; display: block; margin-bottom: 18px; line-height: 1; }
+    .bcard-title { font-size: 17px; font-weight: 700; margin-bottom: 10px; letter-spacing: -.015em; }
+    .bcard-desc { font-size: 14px; color: var(--muted); line-height: 1.75; }
+
+    /* ══════════════════════════════════════
+       STEPS
+    ══════════════════════════════════════ */
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+    @media (max-width: 680px) { .steps-grid { grid-template-columns: 1fr; } }
+    .step { display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; }
+    .step:not(:last-child)::after {
+      content: '→'; position: absolute; top: 26px; right: -18px;
+      font-size: 20px; color: rgba(22,91,197,0.4);
+    }
+    @media (max-width: 680px) { .step:not(:last-child)::after { display: none; } }
+    .step-num {
+      width: 56px; height: 56px; border-radius: 16px;
+      background: rgba(22,91,197,0.12); border: 1px solid rgba(22,91,197,0.35);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: 900; color: var(--blue-light); margin-bottom: 18px;
+      transition: background 0.25s, border-color 0.25s, transform 0.25s;
+    }
+    .step:hover .step-num { background: rgba(22,91,197,0.22); border-color: rgba(22,91,197,0.55); transform: scale(1.06); }
+    .step-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .step-desc { font-size: 14px; color: var(--muted); line-height: 1.65; }
+
+    /* ══════════════════════════════════════
+       TESTIMONIOS
+    ══════════════════════════════════════ */
+    .testimonios-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media (max-width: 640px) { .testimonios-grid { grid-template-columns: 1fr; } }
+    .tcard {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: 24px; padding: 32px;
+      transition: background 0.25s, border-color 0.25s, transform 0.25s var(--ease);
+      position: relative; overflow: hidden;
+    }
+    .tcard::before {
+      content: '"';
+      position: absolute; top: 16px; right: 24px;
+      font-size: 96px; font-weight: 900; color: rgba(22,91,197,0.08);
+      line-height: 1; pointer-events: none;
+    }
+    .tcard:hover { background: rgba(255,255,255,0.055); border-color: rgba(22,91,197,0.25); transform: translateY(-4px); }
+    .stars { display: flex; gap: 3px; margin-bottom: 18px; }
+    .star { font-size: 14px; }
+    .tcard-quote { font-size: 15px; line-height: 1.75; color: #e5e7eb; margin-bottom: 24px; font-style: italic; }
+    .tcard-author { display: flex; align-items: center; gap: 14px; }
+    .tcard-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, rgba(22,91,197,0.3), rgba(77,142,240,0.2));
+      border: 1px solid rgba(22,91,197,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .tcard-name { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+    .tcard-role { font-size: 12px; color: var(--dim); }
+    .tcard-savings {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.2);
+      color: var(--green); font-size: 11px; font-weight: 700;
+      padding: 3px 10px; border-radius: 100px; margin-top: 8px;
+    }
+
+    /* ══════════════════════════════════════
+       PRECIOS V2
+    ══════════════════════════════════════ */
+    .pricing-anchor {
+      text-align: center; margin-bottom: 40px;
+      font-size: 14px; color: var(--muted); line-height: 1.6;
+    }
+    .pricing-anchor strong { color: #fff; }
+    .pill {
+      display: inline-block;
+      background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.3);
+      color: var(--amber); font-size: 12px; font-weight: 600;
+      padding: 3px 12px; border-radius: 100px; margin: 0 4px;
+    }
+    .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 820px; margin: 0 auto; }
+    @media (max-width: 620px) { .pricing-grid { grid-template-columns: 1fr; } }
+    .pcard {
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 28px; padding: 38px 32px; position: relative;
+      transition: transform 0.25s var(--ease), box-shadow 0.25s;
+    }
+    .pcard:hover { transform: translateY(-6px); box-shadow: 0 30px 80px rgba(0,0,0,0.35); }
+    .pcard.featured {
+      background: linear-gradient(160deg, rgba(22,91,197,0.22) 0%, rgba(11,62,161,0.1) 100%);
+      border-color: rgba(22,91,197,0.42);
+      box-shadow: 0 24px 64px rgba(22,91,197,0.22), 0 0 0 1px rgba(22,91,197,0.18);
+    }
+    .feat-badge {
+      position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(90deg, #165BC5, #4d8ef0);
+      color: #fff; font-size: 11px; font-weight: 700;
+      padding: 4px 16px; border-radius: 100px; white-space: nowrap; letter-spacing: .03em;
+    }
+    .plan-name { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 10px; }
+    .pcard.featured .plan-name { color: #93c5fd; }
+    .plan-price { display: flex; align-items: baseline; gap: 3px; margin-bottom: 6px; }
+    .plan-price .cur { font-size: 20px; font-weight: 600; color: var(--muted); }
+    .plan-price .amt { font-size: 56px; font-weight: 900; letter-spacing: -.045em; line-height: 1; }
+    .plan-price .per { font-size: 14px; color: var(--muted); }
+    .plan-desc { font-size: 13px; color: var(--muted); margin-bottom: 8px; line-height: 1.6; }
+    .plan-anchor { font-size: 11px; color: var(--dim); margin-bottom: 22px; font-style: italic; }
+    .plan-anchor strong { color: var(--amber); font-style: normal; }
+    .plan-divider { border: none; border-top: 1px solid rgba(255,255,255,0.07); margin-bottom: 22px; }
+    .pcard.featured .plan-divider { border-color: rgba(22,91,197,0.22); }
+    .plan-feats { list-style: none; display: flex; flex-direction: column; gap: 13px; margin-bottom: 32px; }
+    .pfeat { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: #d1d5db; line-height: 1.5; }
+    .fcheck { width: 19px; height: 19px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+    .fcheck.b { background: rgba(22,91,197,0.22); }
+    .fcheck.g { background: rgba(52,211,153,0.15); }
+    .plan-btn { display: block; width: 100%; text-align: center; padding: 15px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; border: none; transition: all 0.2s var(--ease); letter-spacing: -.01em; }
+    .plan-btn.outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.16); }
+    .plan-btn.outline:hover { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.3); transform: translateY(-1px); }
+    .plan-btn.solid { background: var(--blue); color: #fff; box-shadow: 0 6px 26px rgba(22,91,197,0.42); }
+    .plan-btn.solid:hover { background: var(--blue-dark); transform: translateY(-2px); box-shadow: 0 10px 32px rgba(22,91,197,0.5); }
+    .pricing-note { text-align: center; margin-top: 20px; font-size: 12px; color: var(--dim); }
+
+    /* ══════════════════════════════════════
+       FAQ ACORDEÓN
+    ══════════════════════════════════════ */
+    .faq-list { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .faq-item {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+      transition: border-color 0.25s;
+    }
+    .faq-item.open { border-color: rgba(22,91,197,0.35); }
+    .faq-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 20px 24px; background: transparent; border: none; cursor: pointer;
+      text-align: left; color: #fff;
+    }
+    .faq-btn:hover { background: rgba(255,255,255,0.03); }
+    .faq-q { font-size: 15px; font-weight: 600; letter-spacing: -.01em; flex: 1; }
+    .faq-icon {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: rgba(22,91,197,0.12); border: 1px solid rgba(22,91,197,0.2);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: background 0.2s, transform 0.3s var(--ease);
+    }
+    .faq-item.open .faq-icon { background: rgba(22,91,197,0.25); transform: rotate(45deg); }
+    .faq-icon svg { transition: transform 0.3s; }
+    .faq-body { max-height: 0; overflow: hidden; transition: max-height 0.4s var(--ease), padding 0.3s; }
+    .faq-body-inner { padding: 0 24px 20px; font-size: 14px; color: var(--muted); line-height: 1.75; }
+    .faq-item.open .faq-body { max-height: 300px; }
+
+    /* ══════════════════════════════════════
+       POR QUÉ NO ES GRATIS
+    ══════════════════════════════════════ */
+    .privacy-card {
+      max-width: 820px; margin: 0 auto;
+      background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 24px; padding: 36px 40px;
+      display: flex; align-items: flex-start; gap: 24px;
+      transition: border-color 0.25s;
+    }
+    .privacy-card:hover { border-color: rgba(22,91,197,0.2); }
+    @media (max-width: 600px) { .privacy-card { flex-direction: column; padding: 28px 24px; } }
+    .privacy-icon { font-size: 36px; flex-shrink: 0; }
+    .privacy-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; letter-spacing: -.015em; }
+    .privacy-card p { font-size: 14px; color: var(--muted); line-height: 1.75; }
+    .privacy-card p em { color: #fff; font-style: italic; }
+
+    /* ══════════════════════════════════════
+       CTA FINAL
+    ══════════════════════════════════════ */
+    .cta-section { text-align: center; padding: 80px 24px 100px; position: relative; overflow: hidden; }
+    .cta-glow {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center, rgba(22,91,197,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-section h2 { font-size: clamp(28px, 4vw, 46px); font-weight: 800; letter-spacing: -.025em; margin-bottom: 16px; position: relative; }
+    .cta-section p { color: var(--muted); font-size: 16px; margin-bottom: 36px; max-width: 460px; margin-left: auto; margin-right: auto; position: relative; }
+    .cta-sub { font-size: 12px; color: var(--dim); margin-top: 16px; position: relative; }
+
+    /* ══════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════ */
+    .footer { background: var(--bg-footer); border-top: 1px solid rgba(255,255,255,0.05); }
+    .footer-inner { max-width: 1100px; margin: 0 auto; padding: 56px 24px 36px; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px; margin-bottom: 48px; }
+    @media (max-width: 600px) { .footer-grid { grid-template-columns: 1fr; gap: 28px; } }
+    .footer-brand p { font-size: 13px; color: var(--dim); line-height: 1.7; max-width: 280px; margin-top: 14px; }
+    .fcol h4 { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 16px; }
+    .fcol ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .fcol a { font-size: 13px; color: var(--dim); transition: color 0.2s; }
+    .fcol a:hover { color: #fff; }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,0.05); padding-top: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .footer-copy { font-size: 12px; color: var(--dim); }
+    .socials { display: flex; align-items: center; gap: 18px; }
+    .socials a { font-size: 13px; color: var(--dim); transition: color 0.2s; }
+    .socials a:hover { color: #fff; }
+
+    /* ══════════════════════════════════════
+       BADGE V2 CHIP
+    ══════════════════════════════════════ */
+    .v2-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.25);
+      color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 100px; margin-right: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ════ HEADER ════ -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">💎</div>
+        <span class="logo-text">Monedge</span>
+      </div>
+      <nav class="nav">
+        <a href="#problema">El Problema</a>
+        <a href="#beneficios">Beneficios</a>
+        <a href="#testimonios">Testimonios</a>
+        <a href="#precios">Precios</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="header-actions">
+        <a href="#" class="btn-ghost">Iniciar sesión</a>
+        <a href="#precios" class="btn-primary">
+          Prueba gratis
+          <svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- ════ HERO V2 ════ -->
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+
+      <!-- Texto -->
+      <div class="reveal-left">
+        <div style="margin-bottom:22px;">
+          <span class="v2-chip">✦ Versión 2.0</span>
+          <span class="hero-badge" style="display:inline-flex;">
+            <svg class="ico" width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            Gemini 2.5 Flash · IA nativa
+          </span>
+        </div>
+
+        <h1>
+          Recupera el control<br>de tu quincena.<br>
+          <span class="gradient-text">Deja que la IA haga el trabajo sucio.</span>
+        </h1>
+
+        <p>
+          Monedge es tu copiloto financiero. Categoriza gastos, detecta fugas de dinero
+          y te ayuda a ahorrar hasta un <strong style="color:#fff">20% automáticamente</strong>.
+        </p>
+
+        <div class="hero-ctas" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:32px;">
+          <a href="#precios" class="btn-primary lg">
+            Iniciar Prueba de 14 Días
+            <svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a href="#demo" class="btn-outline">
+            <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Ver Demostración
+          </a>
+        </div>
+
+        <div class="hero-trust" style="display:flex;flex-wrap:wrap;gap:18px;">
+          <span class="trust-item">
+            <svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Sin tarjeta de crédito
+          </span>
+          <span class="trust-item">
+            <svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            14 días gratis
+          </span>
+          <span class="trust-item">
+            <svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Cancela cuando quieras
+          </span>
+        </div>
+      </div>
+
+      <!-- Phone Mockup -->
+      <div class="phone-container reveal-right">
+        <div class="phone-glow"></div>
+        <div class="phone-frame">
+          <div class="phone-notch">
+            <div class="phone-notch-cam"></div>
+            <div style="width:48px;height:6px;background:#1a2236;border-radius:4px;"></div>
+          </div>
+          <div class="phone-screen">
+            <img src="inicio-iPhon-screen.png" alt="Monedge app en iPhone — panel de finanzas con IA" />
+          </div>
+        </div>
+        <div class="phone-badge">
+          IA activa · ahorrando <span>+$2,400/mes</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ════ TRUST BADGES BAR ════ -->
+  <div class="trust-bar">
+    <div class="trust-bar-inner">
+      <div class="trust-badge">
+        <span class="badge-icon">🔒</span>
+        Encriptación AES-256
+      </div>
+      <div class="trust-sep"></div>
+      <div class="trust-badge">
+        <span class="badge-icon">🚫</span>
+        Cero Publicidad
+      </div>
+      <div class="trust-sep"></div>
+      <div class="trust-badge">
+        <span class="badge-icon">🤝</span>
+        No vendemos tus datos
+      </div>
+      <div class="trust-sep"></div>
+      <div class="trust-badge">
+        <span class="badge-icon">⚡</span>
+        Respuestas en tiempo real
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ════ EL PROBLEMA ════ -->
+  <section id="problema" class="stats-section">
+    <div class="stats-inner">
+      <div class="stats-label reveal">El problema que resolvemos</div>
+      <h2 class="stats-title reveal delay-1">México tiene una crisis de control financiero</h2>
+      <div class="stats-grid">
+        <div class="stat-card reveal delay-1">
+          <div class="stat-num red">77%</div>
+          <p class="stat-desc">de los mexicanos <strong>no monitorean activamente</strong> sus finanzas personales.</p>
+          <p class="stat-source">Fuente: SHCP — Semana Nac. de Educación Financiera, 2025</p>
+        </div>
+        <div class="stat-card reveal delay-2">
+          <div class="stat-num amber">50%</div>
+          <p class="stat-desc">de la población <strong>llega a fin de mes prácticamente sin recursos</strong> económicos.</p>
+          <p class="stat-source">Fuente: El Economista, octubre 2025</p>
+        </div>
+        <div class="stat-card reveal delay-3">
+          <div class="stat-num blue">$0</div>
+          <p class="stat-desc">apps con <strong>IA real para finanzas personales</strong> verdaderamente asequibles en México.</p>
+          <p class="stat-source">Análisis de mercado — Monedge, 2026</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════ DEMO SECTION ════ -->
+  <section id="demo" class="demo-section">
+    <div class="demo-inner">
+      <div class="demo-hd reveal">
+        <div class="section-label" style="text-align:center;margin-bottom:8px;">Demostración</div>
+        <h2 class="section-title" style="text-align:center;">Vélo en acción</h2>
+        <p style="text-align:center;color:var(--muted);font-size:15px;margin-top:8px;">La IA analiza tus gastos en tiempo real. Sin configuración. Sin hojas de cálculo.</p>
+      </div>
+      <div class="demo-container reveal delay-1">
+        <div class="demo-bar">
+          <div class="demo-dots">
+            <div class="demo-dot r"></div>
+            <div class="demo-dot a"></div>
+            <div class="demo-dot g"></div>
+          </div>
+          <div class="demo-url">monedge.app/panel/analisis</div>
+        </div>
+        <div class="demo-img-wrap">
+          <img src="untitled.GIF" alt="Demostración de Monedge — categorización automática e IA en acción" />
+        </div>
+      </div>
+      <p class="demo-caption reveal">Monedge en acción · Categorización automática e IA conversacional</p>
+    </div>
+  </section>
+
+
+  <!-- ════ BENEFICIOS V2 ════ -->
+  <section id="beneficios" class="section-util alt">
+    <div class="wrap">
+      <div class="section-hd center">
+        <div class="section-label reveal">Beneficios</div>
+        <h2 class="section-title reveal delay-1">No es una bitácora. Es un copiloto.</h2>
+        <p class="section-sub reveal delay-2">Las apps tradicionales solo registran el pasado. Monedge analiza, proyecta y te dice qué hacer a continuación.</p>
+      </div>
+      <div class="benefits-grid">
+        <div class="bcard reveal delay-1">
+          <span class="bcard-emoji">🤖</span>
+          <h3 class="bcard-title">IA Conversacional</h3>
+          <p class="bcard-desc">
+            Háblale a tus finanzas. Pregúntale a Monedge
+            <em style="color:#e5e7eb;">"¿cuánto gasté en Uber este mes?"</em>
+            y obtén respuestas al instante, con gráficas y contexto real.
+          </p>
+        </div>
+        <div class="bcard reveal delay-2">
+          <span class="bcard-emoji">🎯</span>
+          <h3 class="bcard-title">Metas Automáticas</h3>
+          <p class="bcard-desc">
+            Dinos qué quieres comprar y nosotros calculamos cuánto apartar cada semana
+            sin que lo notes. Tu ahorro ocurre solo.
+          </p>
+        </div>
+        <div class="bcard reveal delay-3">
+          <span class="bcard-emoji">🔒</span>
+          <h3 class="bcard-title">Seguridad Bancaria</h3>
+          <p class="bcard-desc">
+            Conexión con encriptación AES-256. Monedge solo lee tus transacciones,
+            jamás puede mover tu dinero. Tu información está 100% segura.
+          </p>
+        </div>
+        <div class="bcard reveal delay-1">
+          <span class="bcard-emoji">📊</span>
+          <h3 class="bcard-title">Análisis de Patrones</h3>
+          <p class="bcard-desc">
+            Detectamos automáticamente tus gastos hormiga, cobros duplicados y
+            fugas de dinero que no ves. Con visualizaciones claras y accionables.
+          </p>
+        </div>
+        <div class="bcard reveal delay-2">
+          <span class="bcard-emoji">⚡</span>
+          <h3 class="bcard-title">Sin Configuración</h3>
+          <p class="bcard-desc">
+            En menos de 3 minutos ya tienes tus gastos categorizados. Sin formularios
+            largos, sin conectar cuentas bancarias, sin complicaciones técnicas.
+          </p>
+        </div>
+        <div class="bcard reveal delay-3">
+          <span class="bcard-emoji">📱</span>
+          <h3 class="bcard-title">Siempre Contigo</h3>
+          <p class="bcard-desc">
+            Accede desde cualquier dispositivo. La plataforma web funciona perfectamente
+            en móvil, tablet y computadora — disponible 24/7.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════ CÓMO FUNCIONA ════ -->
+  <section id="como-funciona" class="section-util">
+    <div class="wrap">
+      <div class="section-hd center">
+        <div class="section-label reveal">Proceso</div>
+        <h2 class="section-title reveal delay-1">Listo en 3 pasos</h2>
+        <p class="section-sub reveal delay-2">Sin configuraciones complicadas. Empiezas a ver resultados desde el primer día.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step reveal delay-1">
+          <div class="step-num">01</div>
+          <h3 class="step-title">Conecta tus cuentas</h3>
+          <p class="step-desc">Importa transacciones bancarias o ingresalas manualmente. Monedge las organiza al instante con IA.</p>
+        </div>
+        <div class="step reveal delay-2">
+          <div class="step-num">02</div>
+          <h3 class="step-title">La IA analiza todo</h3>
+          <p class="step-desc">El motor clasifica, detecta patrones y genera reportes automáticos. Tú no tienes que hacer nada.</p>
+        </div>
+        <div class="step reveal delay-3">
+          <div class="step-num">03</div>
+          <h3 class="step-title">Tú tomas decisiones</h3>
+          <p class="step-desc">Pregunta en lenguaje natural: "¿En qué gasté más este mes?" y obtén análisis reales al instante.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════ TESTIMONIOS ════ -->
+  <section id="testimonios" class="section-util alt">
+    <div class="wrap">
+      <div class="section-hd center">
+        <div class="section-label reveal">Testimonios</div>
+        <h2 class="section-title reveal delay-1">Lo que dicen nuestros usuarios</h2>
+        <p class="section-sub reveal delay-2">Resultados reales de personas reales que recuperaron el control de sus finanzas.</p>
+      </div>
+      <div class="testimonios-grid">
+
+        <div class="tcard reveal delay-1">
+          <div class="stars">
+            <span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span>
+          </div>
+          <p class="tcard-quote">
+            "Antes me daba terror ver mi cuenta a fin de mes. Monedge me ayudó a encontrar
+            $2,000 pesos de puros gastos hormiga que no veía. Delivery, suscripciones olvidadas...
+            ahora sé exactamente a dónde va mi dinero."
+          </p>
+          <div class="tcard-author">
+            <div class="tcard-avatar">👩‍💻</div>
+            <div>
+              <div class="tcard-name">Karla M.</div>
+              <div class="tcard-role">Diseñadora UX · Guadalajara</div>
+              <div class="tcard-savings">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                Ahorra $2,000 MXN/mes
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tcard reveal delay-2">
+          <div class="stars">
+            <span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span>
+          </div>
+          <p class="tcard-quote">
+            "Le pregunté a la IA cuánto he gastado en videojuegos este año y me dio el dato
+            en 2 segundos. Era más de lo que pensaba... pero al menos ahora lo sé y puedo
+            decidir. Vale cada peso de la suscripción."
+          </p>
+          <div class="tcard-author">
+            <div class="tcard-avatar">👨‍💻</div>
+            <div>
+              <div class="tcard-name">Miguel T.</div>
+              <div class="tcard-role">Programador Jr. · Tijuana</div>
+              <div class="tcard-savings">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                Meta de ahorro: $25,000 MXN
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════ PRECIOS V2 ════ -->
+  <section id="precios" style="background:rgba(255,255,255,0.015);border-top:1px solid rgba(255,255,255,0.05);border-bottom:1px solid rgba(255,255,255,0.05);">
+    <div class="wrap">
+      <div class="section-hd center">
+        <div class="section-label reveal">Precios</div>
+        <h2 class="section-title reveal delay-1">Simple. Transparente. Sin sorpresas.</h2>
+        <p class="section-sub reveal delay-2">Empieza gratis 14 días, sin tarjeta de crédito. Cancela cuando quieras.</p>
+      </div>
+
+      <div class="pricing-anchor reveal">
+        <span class="pill">💡 Psicología de precios</span>
+        En México, un café o una comida rápida cuesta entre <strong>$50 y $100 MXN</strong>.
+        Monedge cuesta lo mismo — y te ayuda a ahorrar el dinero de <strong>muchas más comidas</strong> en el futuro.
+      </div>
+
+      <div class="pricing-grid">
+
+        <!-- Plan Básico -->
+        <div class="pcard reveal delay-1">
+          <div class="plan-name">Plan Básico</div>
+          <div class="plan-price">
+            <span class="cur">$</span><span class="amt">89</span><span class="per">MXN / mes</span>
+          </div>
+          <p class="plan-desc">Para el usuario que busca organizar su caos financiero.</p>
+          <p class="plan-anchor">Equivalente a un <strong>gasto hormiga diario</strong>.</p>
+          <hr class="plan-divider" />
+          <ul class="plan-feats">
+            <li class="pfeat">
+              <span class="fcheck b"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#4d8ef0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              1 cuenta bancaria conectada
+            </li>
+            <li class="pfeat">
+              <span class="fcheck b"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#4d8ef0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              Categorización mensual con IA
+            </li>
+            <li class="pfeat">
+              <span class="fcheck b"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#4d8ef0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              Hasta 200 consultas de IA al mes
+            </li>
+            <li class="pfeat">
+              <span class="fcheck b"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#4d8ef0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              Reportes mensuales visuales
+            </li>
+            <li class="pfeat">
+              <span class="fcheck b"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#4d8ef0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              Soporte estándar por correo
+            </li>
+          </ul>
+          <a href="#" class="plan-btn outline">Elegir Básico</a>
+        </div>
+
+        <!-- Plan Pro -->
+        <div class="pcard featured reveal delay-2">
+          <div class="feat-badge">⭐ Recomendado</div>
+          <div class="plan-name">Plan Pro</div>
+          <div class="plan-price">
+            <span class="cur">$</span><span class="amt">199</span><span class="per">MXN / mes</span>
+          </div>
+          <p class="plan-desc">Para quienes quieren control total de su patrimonio.</p>
+          <p class="plan-anchor">La IA como tu <strong>agente financiero autónomo</strong>.</p>
+          <hr class="plan-divider" />
+          <ul class="plan-feats">
+            <li class="pfeat">
+              <span class="fcheck g"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              Cuentas ilimitadas
+            </li>
+            <li class="pfeat">
+              <span class="fcheck g"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              Chat con IA ilimitado
+            </li>
+            <li class="pfeat">
+              <span class="fcheck g"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              Análisis predictivo avanzado
+            </li>
+            <li class="pfeat">
+              <span class="fcheck g"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              Alertas de cobros duplicados
+            </li>
+            <li class="pfeat">
+              <span class="fcheck g"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              Soporte prioritario 24/7
+            </li>
+          </ul>
+          <a href="#" class="plan-btn solid">Elegir Pro</a>
+        </div>
+
+      </div>
+      <p class="pricing-note reveal">Todos los planes incluyen 14 días de prueba gratis · Sin tarjeta de crédito · Sin cargos ocultos</p>
+    </div>
+  </section>
+
+
+  <!-- ════ FAQ ════ -->
+  <section id="faq" class="section-util">
+    <div class="wrap">
+      <div class="section-hd center">
+        <div class="section-label reveal">FAQ</div>
+        <h2 class="section-title reveal delay-1">Preguntas frecuentes</h2>
+        <p class="section-sub reveal delay-2">Resolvemos tus dudas antes de que las tengas.</p>
+      </div>
+      <div class="faq-list reveal delay-1">
+
+        <div class="faq-item">
+          <button class="faq-btn" aria-expanded="false">
+            <span class="faq-q">¿Es seguro darle mis datos a Monedge?</span>
+            <div class="faq-icon">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </div>
+          </button>
+          <div class="faq-body">
+            <div class="faq-body-inner">
+              Totalmente. Usamos encriptación AES-256 de grado bancario en todos los datos que guardamos. Monedge solo lee las transacciones para categorizarlas — <strong style="color:#fff">jamás tenemos acceso para mover tu dinero</strong>. Nunca. Tu información financiera no sale de nuestros servidores seguros y nunca se comparte con terceros.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-btn" aria-expanded="false">
+            <span class="faq-q">¿Por qué cobrar si hay apps gratuitas?</span>
+            <div class="faq-icon">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </div>
+          </button>
+          <div class="faq-body">
+            <div class="faq-body-inner">
+              Si una app es gratis, <strong style="color:#fff">tú eres el producto</strong>. Las apps gratuitas monetizan vendiendo tus datos financieros a aseguradoras, bancos y anunciantes. Nosotros cobramos una suscripción pequeña — equivalente a una comida rápida — para garantizar que <strong style="color:#fff">NUNCA venderemos tus datos financieros a terceros</strong>. Nuestro negocio eres tú, no tus datos.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-btn" aria-expanded="false">
+            <span class="faq-q">¿Puedo cancelar en cualquier momento?</span>
+            <div class="faq-icon">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </div>
+          </button>
+          <div class="faq-body">
+            <div class="faq-body-inner">
+              Sí, sin plazos forzosos ni penalizaciones. Cancelas con un clic desde tu perfil en cualquier momento. No hay llamadas de retención ni formularios complicados. Si cancelas, conservas el acceso hasta el final del período pagado.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-btn" aria-expanded="false">
+            <span class="faq-q">¿Necesito conectar mi cuenta bancaria?</span>
+            <div class="faq-icon">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </div>
+          </button>
+          <div class="faq-body">
+            <div class="faq-body-inner">
+              No es obligatorio. Puedes ingresar tus transacciones manualmente y la IA las categoriza igual de bien. En versiones futuras ofreceremos integración automática con bancos mexicanos vía APIs certificadas — pero siempre será opcional y bajo tu control total.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-btn" aria-expanded="false">
+            <span class="faq-q">¿Cuánto puedo ahorrar realmente con Monedge?</span>
+            <div class="faq-icon">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </div>
+          </button>
+          <div class="faq-body">
+            <div class="faq-body-inner">
+              Depende de tus hábitos de consumo. La mayoría de nuestros usuarios identifica entre un <strong style="color:#fff">5% y 20% de gastos innecesarios</strong> en el primer mes — principalmente gastos hormiga, suscripciones olvidadas y compras impulsivas. En un salario de $12,000 MXN, eso puede ser entre $600 y $2,400 pesos mensuales que recuperas sin cambiar drásticamente tu estilo de vida.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════ POR QUÉ NO ES GRATIS ════ -->
+  <section class="section-util alt">
+    <div class="wrap" style="padding-top:0;padding-bottom:0;">
+      <div class="privacy-card reveal">
+        <div class="privacy-icon">🔐</div>
+        <div>
+          <h3>¿Por qué Monedge no tiene versión gratuita?</h3>
+          <p>
+            En FinTech, la confianza lo es todo. Cuando una app financiera es gratis, el consumidor consciente se pregunta:
+            <em>"Si el producto es gratis, ¿mis datos bancarios son el producto?"</em><br><br>
+            Monedge descarta el modelo Freemium para garantizar un ecosistema 100% cerrado y sin publicidad.
+            Nuestra promesa es simple: <em>tu dinero y tus datos nunca serán el producto.</em>
+            Tú pagas $89 pesos — menos que una comida rápida — y a cambio obtienes una plataforma que protege tus datos y te genera ahorros reales.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════ CTA FINAL ════ -->
+  <section id="contacto" class="cta-section">
+    <div class="cta-glow"></div>
+    <h2 class="reveal">Toma el control de tu dinero hoy</h2>
+    <p class="reveal delay-1">Únete gratis por 14 días. Sin tarjeta de crédito. Sin trampa.<br>Te cuesta más <em>no</em> usarlo.</p>
+    <div class="reveal delay-2" style="position:relative;">
+      <a href="#precios" class="btn-primary lg">
+        Iniciar Prueba de 14 Días
+        <svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+    <p class="cta-sub reveal delay-3">🔒 Encriptación AES-256 · Sin tarjeta · Cancela cuando quieras</p>
+  </section>
+
+
+  <!-- ════ FOOTER ════ -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo">
+            <div class="logo-icon">💎</div>
+            <span class="logo-text">Monedge</span>
+          </div>
+          <p>Copiloto financiero con IA nativa. Elimina la fricción del registro manual y toma decisiones con datos reales. V2.0</p>
+        </div>
+        <div class="fcol">
+          <h4>Producto</h4>
+          <ul>
+            <li><a href="#problema">El Problema</a></li>
+            <li><a href="#beneficios">Beneficios</a></li>
+            <li><a href="#testimonios">Testimonios</a></li>
+            <li><a href="#precios">Precios</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="fcol">
+          <h4>Empresa</h4>
+          <ul>
+            <li><a href="#">Acerca de</a></li>
+            <li><a href="#">Privacidad</a></li>
+            <li><a href="#">Términos de uso</a></li>
+            <li><a href="#">Contacto</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2026 Monedge · Diego Andrey López Camal · Emprendimiento de Negocios de Software — UABC. Todos los derechos reservados.</p>
+        <div class="socials">
+          <a href="#">GitHub</a>
+          <a href="#">Twitter</a>
+          <a href="#">Instagram</a>
+          <a href="#">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- ════ JAVASCRIPT ════ -->
+  <script>
+    /* ── Scroll Reveal ── */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => {
+      observer.observe(el);
+    });
+
+    /* ── FAQ Accordion ── */
+    document.querySelectorAll('.faq-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.faq-item');
+        const isOpen = item.classList.contains('open');
+
+        // Cierra todos
+        document.querySelectorAll('.faq-item').forEach(i => {
+          i.classList.remove('open');
+          i.querySelector('.faq-btn').setAttribute('aria-expanded', 'false');
+        });
+
+        // Abre el clickeado si estaba cerrado
+        if (!isOpen) {
+          item.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+
+    /* ── Header scroll effect ── */
+    const header = document.querySelector('.header');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 60) {
+        header.style.background = 'rgba(13,17,23,0.97)';
+      } else {
+        header.style.background = 'rgba(13,17,23,0.85)';
+      }
+    }, { passive: true });
+
+  </script>
+
+</body>
+</html>
